@@ -177,6 +177,10 @@ def stage_pairs() -> None:
         col = np.zeros(n_tr, dtype=bool)
         col[rows[is_train & f]] = True
         out = out.with_columns(pl.Series(f"pair_{name}_train_only", col))
+    # 짝의 묶음 번호 (4-5에서 짝이 갈라지는지 확인할 때 쓴다). 짝이 없으면 null
+    grp = np.full(n_tr, -1, dtype=np.int64)
+    grp[rows[is_train]] = g[is_train]
+    out = out.with_columns(pl.Series("pair_group", grp).replace(-1, None))
     OUT.mkdir(parents=True, exist_ok=True)
     out.write_parquet(OUT / "pre_l3_pairs.parquet")
 
